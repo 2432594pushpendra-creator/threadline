@@ -1,0 +1,211 @@
+<%
+  const authorName = post.author ? post.author.name : 'Deleted User';
+  const authorUsername = post.author ? post.author.username : null;
+  const isPostOwner = Boolean(currentUser && post.author && String(post.author._id) === String(currentUser._id));
+  const wasEdited = post.updatedAt && post.createdAt && (new Date(post.updatedAt).getTime() - new Date(post.createdAt).getTime() > 1000);
+  const postComments = Array.isArray(post.comments) ? post.comments : [];
+  const hasCommentError = typeof commentErrorPostId !== 'undefined' && commentErrorPostId === String(post._id) && commentErrorMessage;
+%>
+
+<article
+  id="post-<%= post._id %>"
+  class="rounded-xl border border-zinc-800 bg-zinc-900 p-5 sm:p-6 transition-colors hover:border-zinc-700/80"
+>
+  <!-- Post Header -->
+  <div class="flex items-start justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <% if (authorUsername) { %>
+        <a
+          href="/u/<%= authorUsername %>"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-indigo-500/15 border border-indigo-500/30 text-sm font-semibold text-indigo-300 hover:bg-indigo-500/25 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        >
+          <%= getInitials(authorName) %>
+        </a>
+      <% } else { %>
+        <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-zinc-800 border border-zinc-700 text-sm font-semibold text-zinc-400 shrink-0">
+          <%= getInitials(authorName) %>
+        </span>
+      <% } %>
+
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <% if (authorUsername) { %>
+            <a
+              href="/u/<%= authorUsername %>"
+              class="font-medium text-zinc-100 hover:text-indigo-400 transition-colors truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded"
+            >
+              <%= authorName %>
+            </a>
+            <a
+              href="/u/<%= authorUsername %>"
+              class="text-xs text-zinc-400 hover:text-zinc-300 transition-colors truncate"
+            >
+              @<%= authorUsername %>
+            </a>
+          <% } else { %>
+            <span class="font-medium text-zinc-400"><%= authorName %></span>
+          <% } %>
+        </div>
+        <p class="text-xs text-zinc-500 tabular-nums mt-0.5">
+          <%= formatDateTime(post.createdAt) %><% if (wasEdited) { %> &middot; Edited<% } %>
+        </p>
+      </div>
+    </div>
+
+    <% if (isPostOwner) { %>
+      <div class="flex items-center gap-2 shrink-0" data-confirm-group>
+        <a
+          href="/posts/<%= post._id %>/edit"
+          class="rounded-md px-2.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 whitespace-nowrap"
+        >
+          Edit
+        </a>
+        <button
+          type="button"
+          data-confirm-open
+          class="rounded-md px-2.5 py-1.5 text-xs font-medium text-zinc-400 hover:bg-rose-950/50 hover:text-rose-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 whitespace-nowrap"
+        >
+          Delete
+        </button>
+        <div class="hidden flex items-center gap-1.5" data-confirm-actions>
+          <form method="POST" action="/posts/<%= post._id %>/delete">
+            <input type="hidden" name="redirectTo" value="<%= returnTo %>" />
+            <button
+              type="submit"
+              class="rounded-md bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 whitespace-nowrap"
+            >
+              Confirm
+            </button>
+          </form>
+          <button
+            type="button"
+            data-confirm-cancel
+            class="rounded-md border border-zinc-700 px-2.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 whitespace-nowrap"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Post Body -->
+  <div class="mt-4 text-[15px] leading-relaxed text-zinc-200 whitespace-pre-wrap break-words"><%= post.content %></div>
+
+  <!-- Comments Section -->
+  <div class="mt-5 border-t border-zinc-800/80 pt-4">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-xs font-medium text-zinc-400 tabular-nums">
+        Comments (<%= postComments.length %>)
+      </h3>
+    </div>
+
+    <% if (postComments.length > 0) { %>
+      <ul class="space-y-3 mb-4">
+        <% postComments.forEach((comment) => { %>
+          <%
+            const commentAuthorName = comment.author ? comment.author.name : 'Deleted User';
+            const commentAuthorUsername = comment.author ? comment.author.username : null;
+            const isCommentOwner = Boolean(currentUser && comment.author && String(comment.author._id) === String(currentUser._id));
+          %>
+          <li class="flex items-start justify-between gap-3 rounded-lg bg-zinc-950/60 border border-zinc-800/70 px-3.5 py-2.5">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <% if (commentAuthorUsername) { %>
+                <a
+                  href="/u/<%= commentAuthorUsername %>"
+                  class="mt-0.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-indigo-500/15 border border-indigo-500/30 text-[11px] font-semibold text-indigo-300 shrink-0 hover:bg-indigo-500/25 transition-colors"
+                >
+                  <%= getInitials(commentAuthorName) %>
+                </a>
+              <% } else { %>
+                <span class="mt-0.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-zinc-800 text-[11px] font-semibold text-zinc-400 shrink-0">
+                  <%= getInitials(commentAuthorName) %>
+                </span>
+              <% } %>
+
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-x-1.5 text-xs">
+                  <% if (commentAuthorUsername) { %>
+                    <a href="/u/<%= commentAuthorUsername %>" class="font-medium text-zinc-200 hover:text-indigo-400 transition-colors">
+                      <%= commentAuthorName %>
+                    </a>
+                    <span class="text-zinc-500">@<%= commentAuthorUsername %></span>
+                  <% } else { %>
+                    <span class="font-medium text-zinc-400"><%= commentAuthorName %></span>
+                  <% } %>
+                  <span class="text-zinc-600">&middot;</span>
+                  <span class="text-zinc-500 tabular-nums"><%= formatDate(comment.createdAt) %></span>
+                </div>
+                <p class="mt-1 text-sm text-zinc-300 whitespace-pre-wrap break-words"><%= comment.content %></p>
+              </div>
+            </div>
+
+            <% if (isCommentOwner) { %>
+              <div class="shrink-0" data-confirm-group>
+                <button
+                  type="button"
+                  data-confirm-open
+                  class="rounded px-2 py-1 text-xs text-zinc-500 hover:bg-rose-950/50 hover:text-rose-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                >
+                  Delete
+                </button>
+                <div class="hidden flex items-center gap-1" data-confirm-actions>
+                  <form method="POST" action="/comments/<%= comment._id %>/delete">
+                    <input type="hidden" name="redirectTo" value="<%= returnTo %>" />
+                    <button
+                      type="submit"
+                      class="rounded bg-rose-600 px-2 py-1 text-xs font-medium text-white hover:bg-rose-500 transition-colors"
+                    >
+                      Confirm
+                    </button>
+                  </form>
+                  <button
+                    type="button"
+                    data-confirm-cancel
+                    class="rounded border border-zinc-700 px-2 py-1 text-xs text-zinc-300 hover:bg-zinc-800 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            <% } %>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <p class="mb-3 text-xs text-zinc-500">No comments yet. Be the first to reply.</p>
+    <% } %>
+
+    <% if (currentUser) { %>
+      <% if (hasCommentError) { %>
+        <p class="mb-2 rounded-lg border border-rose-900/60 bg-rose-950/40 px-3 py-2 text-xs text-rose-300" role="alert">
+          <%= commentErrorMessage %>
+        </p>
+      <% } %>
+      <form method="POST" action="/posts/<%= post._id %>/comments" class="flex flex-col sm:flex-row gap-2">
+        <input type="hidden" name="redirectTo" value="<%= returnTo %>" />
+        <label for="comment-input-<%= post._id %>" class="sr-only">Write a comment</label>
+        <input
+          id="comment-input-<%= post._id %>"
+          type="text"
+          name="content"
+          maxlength="300"
+          required
+          placeholder="Write a comment (max 300 chars)..."
+          class="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-colors"
+        />
+        <button
+          type="submit"
+          class="rounded-lg bg-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-100 hover:bg-indigo-600 hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        >
+          Reply
+        </button>
+      </form>
+    <% } else { %>
+      <p class="text-xs text-zinc-500">
+        <a href="/login" class="text-indigo-400 hover:text-indigo-300 underline-offset-2 hover:underline">Sign in</a>
+        to join the conversation.
+      </p>
+    <% } %>
+  </div>
+</article>

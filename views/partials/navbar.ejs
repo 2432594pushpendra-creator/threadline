@@ -1,0 +1,126 @@
+<header class="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur-md">
+  <div class="mx-auto flex max-w-5xl items-center justify-between gap-6 px-4 py-3.5 sm:px-6">
+    <!-- Zone 1: Brand Wordmark -->
+    <a
+      href="/"
+      class="font-display text-lg font-bold tracking-tight text-zinc-100 hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-md px-1 -ml-1"
+    >
+      Threadline
+    </a>
+
+    <!-- Zone 2: Desktop Navigation Links -->
+    <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-zinc-400" aria-label="Primary">
+      <a
+        href="/"
+        class="hover:text-zinc-100 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded px-1"
+      >
+        Feed
+      </a>
+      <% if (currentUser) { %>
+        <a
+          href="/u/<%= currentUser.username %>"
+          class="hover:text-zinc-100 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded px-1"
+        >
+          Profile
+        </a>
+        <a
+          href="/settings/profile"
+          class="hover:text-zinc-100 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded px-1"
+        >
+          Edit Profile
+        </a>
+      <% } else { %>
+        <a
+          href="/login"
+          class="hover:text-zinc-100 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded px-1"
+        >
+          Sign In
+        </a>
+      <% } %>
+    </nav>
+
+    <!-- Zone 3: Primary Action & Mobile Toggle -->
+    <div class="flex items-center gap-3 shrink-0">
+      <% if (currentUser) { %>
+        <a
+          href="/u/<%= currentUser.username %>"
+          class="hidden sm:inline-flex items-center gap-2 text-sm text-zinc-300 hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-md px-1"
+        >
+          <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-indigo-500/15 border border-indigo-500/30 text-xs font-semibold text-indigo-300">
+            <%= getInitials(currentUser.name || currentUser.username) %>
+          </span>
+          <span class="max-w-[120px] truncate">@<%= currentUser.username %></span>
+        </a>
+        <form method="POST" action="/logout" class="hidden md:block">
+          <button
+            type="submit"
+            class="rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800 hover:border-zinc-600 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          >
+            Sign Out
+          </button>
+        </form>
+      <% } else { %>
+        <a
+          href="/register"
+          class="hidden md:inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+        >
+          Create Account
+        </a>
+      <% } %>
+
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="md:hidden inline-flex items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+      >
+        <span class="sr-only">Toggle navigation menu</span>
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Dropdown Menu -->
+  <div id="mobile-menu" class="hidden border-t border-zinc-800 bg-zinc-950 px-4 py-3 md:hidden">
+    <nav class="flex flex-col gap-2 text-sm" aria-label="Mobile">
+      <a href="/" class="rounded-lg px-3 py-2 text-zinc-300 hover:bg-zinc-900 hover:text-white transition-colors">
+        Feed
+      </a>
+      <% if (currentUser) { %>
+        <a
+          href="/u/<%= currentUser.username %>"
+          class="rounded-lg px-3 py-2 text-zinc-300 hover:bg-zinc-900 hover:text-white transition-colors"
+        >
+          Profile (@<%= currentUser.username %>)
+        </a>
+        <a
+          href="/settings/profile"
+          class="rounded-lg px-3 py-2 text-zinc-300 hover:bg-zinc-900 hover:text-white transition-colors"
+        >
+          Edit Profile
+        </a>
+        <form method="POST" action="/logout" class="pt-1">
+          <button
+            type="submit"
+            class="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-left font-medium text-zinc-200 hover:bg-zinc-800 transition-colors"
+          >
+            Sign Out
+          </button>
+        </form>
+      <% } else { %>
+        <a href="/login" class="rounded-lg px-3 py-2 text-zinc-300 hover:bg-zinc-900 hover:text-white transition-colors">
+          Sign In
+        </a>
+        <a
+          href="/register"
+          class="rounded-lg bg-indigo-600 px-3 py-2 text-center font-semibold text-white hover:bg-indigo-500 transition-colors"
+        >
+          Create Account
+        </a>
+      <% } %>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,278 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/navbar') %>
+
+<main class="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
+  <% if (!dbConnected) { %>
+    <div class="mb-6 rounded-xl border border-amber-800/60 bg-amber-950/30 p-4 text-sm text-amber-200" role="status">
+      <p class="font-semibold">MongoDB is not connected yet</p>
+      <p class="mt-1 text-xs text-amber-300/90">
+        Add your MongoDB Atlas connection string to <code class="font-mono bg-zinc-900 px-1.5 py-0.5 rounded">MONGODB_URI</code> in your <code class="font-mono bg-zinc-900 px-1.5 py-0.5 rounded">.env</code> file and restart the server.
+      </p>
+    </div>
+  <% } %>
+
+  <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+    <!-- Main Feed Column -->
+    <section class="lg:col-span-8 space-y-6">
+      <!-- Page Header + Mobile Search -->
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 class="font-display text-2xl font-bold tracking-tight text-zinc-100">
+            <% if (search) { %>
+              Search results
+            <% } else { %>
+              Public Feed
+            <% } %>
+          </h1>
+          <p class="mt-1 text-sm text-zinc-400 tabular-nums">
+            <% if (search) { %>
+              Showing <%= totalPosts %> <%= totalPosts === 1 ? 'post' : 'posts' %> matching "<%= search %>"
+            <% } else { %>
+              <%= totalPosts %> <%= totalPosts === 1 ? 'post' : 'posts' %> shared by the community
+            <% } %>
+          </p>
+        </div>
+
+        <% if (search) { %>
+          <a
+            href="/"
+            class="inline-flex items-center self-start rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition-colors"
+          >
+            Clear search
+          </a>
+        <% } %>
+      </div>
+
+      <!-- Mobile Search Form (visible below lg) -->
+      <form method="GET" action="/" class="lg:hidden flex gap-2">
+        <label for="mobile-search" class="sr-only">Search posts</label>
+        <input
+          id="mobile-search"
+          type="search"
+          name="q"
+          value="<%= search %>"
+          placeholder="Search posts or people..."
+          class="flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+        />
+        <button
+          type="submit"
+          class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors shrink-0"
+        >
+          Search
+        </button>
+      </form>
+
+      <!-- Post Composer (Logged-in Users) -->
+      <% if (currentUser) { %>
+        <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+          <div class="flex items-start gap-3">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-indigo-500/15 border border-indigo-500/30 text-sm font-semibold text-indigo-300 shrink-0">
+              <%= getInitials(currentUser.name || currentUser.username) %>
+            </span>
+
+            <form method="POST" action="/posts" class="flex-1 min-w-0">
+              <label for="post-content" class="sr-only">Write a new post</label>
+              <textarea
+                id="post-content"
+                name="content"
+                rows="3"
+                maxlength="500"
+                required
+                data-char-target="post-char-count"
+                placeholder="Share a short update, idea, or note..."
+                class="w-full resize-y rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-colors"
+              ><%= draftContent %></textarea>
+
+              <% if (postError) { %>
+                <p class="mt-2 rounded-lg border border-rose-900/60 bg-rose-950/40 px-3 py-2 text-xs text-rose-300" role="alert">
+                  <%= postError %>
+                </p>
+              <% } %>
+
+              <div class="mt-3 flex items-center justify-between gap-3">
+                <span id="post-char-count" class="font-mono text-xs text-zinc-500 tabular-nums">0 / 500</span>
+                <button
+                  type="submit"
+                  class="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                >
+                  Publish Post
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- Feed List or Empty State -->
+      <% if (posts.length === 0) { %>
+        <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-10 text-center">
+          <% if (search) { %>
+            <h2 class="font-display text-lg font-semibold text-zinc-200">No posts found</h2>
+            <p class="mt-2 text-sm text-zinc-400 max-w-md mx-auto">
+              Nothing matched "<%= search %>". Try another keyword or browse the full feed.
+            </p>
+            <a
+              href="/"
+              class="mt-5 inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition-colors"
+            >
+              View all posts
+            </a>
+          <% } else { %>
+            <h2 class="font-display text-lg font-semibold text-zinc-200">No posts yet</h2>
+            <p class="mt-2 text-sm text-zinc-400 max-w-md mx-auto">
+              <% if (currentUser) { %>
+                The feed is quiet right now. Write the first post above to get things started.
+              <% } else { %>
+                Sign in or create an account to share the first post on Threadline.
+              <% } %>
+            </p>
+            <% if (!currentUser) { %>
+              <div class="mt-5 flex items-center justify-center gap-3">
+                <a
+                  href="/register"
+                  class="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition-colors"
+                >
+                  Create Account
+                </a>
+                <a
+                  href="/login"
+                  class="rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800 transition-colors"
+                >
+                  Sign In
+                </a>
+              </div>
+            <% } %>
+          <% } %>
+        </div>
+      <% } else { %>
+        <div class="space-y-4">
+          <% posts.forEach((post) => { %>
+            <%- include('partials/post-card', {
+              post,
+              returnTo,
+              commentErrorPostId,
+              commentErrorMessage
+            }) %>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <!-- Pagination -->
+      <% if (totalPages > 1) { %>
+        <% const qParam = search ? '&q=' + encodeURIComponent(search) : ''; %>
+        <nav class="flex items-center justify-between border-t border-zinc-800 pt-5" aria-label="Pagination">
+          <% if (currentPage > 1) { %>
+            <a
+              href="/?page=<%= currentPage - 1 %><%= qParam %>"
+              class="rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800 hover:border-zinc-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              Previous
+            </a>
+          <% } else { %>
+            <span class="rounded-lg border border-zinc-900 bg-zinc-950 px-4 py-2 text-xs font-medium text-zinc-600 cursor-not-allowed">
+              Previous
+            </span>
+          <% } %>
+
+          <span class="font-mono text-xs text-zinc-400 tabular-nums">
+            Page <%= currentPage %> of <%= totalPages %>
+          </span>
+
+          <% if (currentPage < totalPages) { %>
+            <a
+              href="/?page=<%= currentPage + 1 %><%= qParam %>"
+              class="rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800 hover:border-zinc-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              Next
+            </a>
+          <% } else { %>
+            <span class="rounded-lg border border-zinc-900 bg-zinc-950 px-4 py-2 text-xs font-medium text-zinc-600 cursor-not-allowed">
+              Next
+            </span>
+          <% } %>
+        </nav>
+      <% } %>
+    </section>
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:block lg:col-span-4 space-y-5 sticky top-24">
+      <!-- Search Card -->
+      <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+        <h2 class="font-display text-sm font-semibold text-zinc-100">Search Posts</h2>
+        <p class="mt-1 text-xs text-zinc-400">Filter by keywords, author name, or @username.</p>
+        <form method="GET" action="/" class="mt-3 space-y-2.5">
+          <label for="desktop-search" class="sr-only">Search posts</label>
+          <input
+            id="desktop-search"
+            type="search"
+            name="q"
+            value="<%= search %>"
+            placeholder="Search posts..."
+            class="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+          />
+          <button
+            type="submit"
+            class="w-full rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+          >
+            Search
+          </button>
+        </form>
+      </div>
+
+      <!-- Account Card -->
+      <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+        <% if (currentUser) { %>
+          <div class="flex items-center gap-3">
+            <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-indigo-500/15 border border-indigo-500/30 text-sm font-semibold text-indigo-300 shrink-0">
+              <%= getInitials(currentUser.name || currentUser.username) %>
+            </span>
+            <div class="min-w-0">
+              <p class="font-medium text-zinc-100 truncate"><%= currentUser.name %></p>
+              <p class="text-xs text-zinc-400 truncate">@<%= currentUser.username %></p>
+            </div>
+          </div>
+          <% if (currentUser.bio) { %>
+            <p class="mt-3 text-xs leading-relaxed text-zinc-400"><%= currentUser.bio %></p>
+          <% } else { %>
+            <p class="mt-3 text-xs text-zinc-500">Add a short bio so people know what you are working on.</p>
+          <% } %>
+          <div class="mt-4 flex items-center gap-2">
+            <a
+              href="/u/<%= currentUser.username %>"
+              class="flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-center text-xs font-medium text-zinc-200 hover:bg-zinc-800 transition-colors"
+            >
+              View Profile
+            </a>
+            <a
+              href="/settings/profile"
+              class="flex-1 rounded-lg bg-zinc-800 px-3 py-2 text-center text-xs font-medium text-zinc-200 hover:bg-zinc-700 transition-colors"
+            >
+              Edit Profile
+            </a>
+          </div>
+        <% } else { %>
+          <h2 class="font-display text-sm font-semibold text-zinc-100">Join Threadline</h2>
+          <p class="mt-1.5 text-xs leading-relaxed text-zinc-400">
+            Create an account to publish short posts, comment on discussions, and customize your public profile.
+          </p>
+          <div class="mt-4 flex flex-col gap-2">
+            <a
+              href="/register"
+              class="rounded-lg bg-indigo-600 px-4 py-2 text-center text-xs font-semibold text-white hover:bg-indigo-500 transition-colors"
+            >
+              Create Account
+            </a>
+            <a
+              href="/login"
+              class="rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-2 text-center text-xs font-medium text-zinc-200 hover:bg-zinc-800 transition-colors"
+            >
+              Sign In
+            </a>
+          </div>
+        <% } %>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

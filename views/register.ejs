@@ -1,0 +1,107 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/navbar') %>
+
+<main class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-12 sm:px-6">
+  <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-6 sm:p-8">
+    <h1 class="font-display text-2xl font-bold tracking-tight text-zinc-100">Create an account</h1>
+    <p class="mt-1.5 text-sm text-zinc-400">Join the community and start sharing updates.</p>
+
+    <% if (errors && errors.length > 0) { %>
+      <div class="mt-5 rounded-lg border border-rose-900/60 bg-rose-950/40 px-4 py-3 text-xs text-rose-300" role="alert">
+        <ul class="list-disc pl-4 space-y-1">
+          <% errors.forEach((err) => { %>
+            <li><%= err %></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
+
+    <form method="POST" action="/register" class="mt-6 space-y-4">
+      <div>
+        <label for="name" class="block text-xs font-medium text-zinc-300 mb-1.5">
+          Display Name
+        </label>
+        <input
+          id="name"
+          type="text"
+          name="name"
+          value="<%= formData.name || '' %>"
+          required
+          maxlength="60"
+          autocomplete="name"
+          placeholder="Alex Rivera"
+          class="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-colors"
+        />
+      </div>
+
+      <div>
+        <label for="username" class="block text-xs font-medium text-zinc-300 mb-1.5">
+          Username
+        </label>
+        <input
+          id="username"
+          type="text"
+          name="username"
+          value="<%= formData.username || '' %>"
+          required
+          minlength="3"
+          maxlength="30"
+          pattern="[A-Za-z0-9_]+"
+          autocomplete="username"
+          placeholder="alex_dev"
+          class="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-colors"
+        />
+        <p class="mt-1 text-[11px] text-zinc-500">3–30 characters. Letters, numbers, and underscores only (saved lowercase).</p>
+      </div>
+
+      <div>
+        <label for="email" class="block text-xs font-medium text-zinc-300 mb-1.5">
+          Email Address
+        </label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          value="<%= formData.email || '' %>"
+          required
+          autocomplete="email"
+          placeholder="alex@example.com"
+          class="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-colors"
+        />
+      </div>
+
+      <div>
+        <label for="password" class="block text-xs font-medium text-zinc-300 mb-1.5">
+          Password
+        </label>
+        <input
+          id="password"
+          type="password"
+          name="password"
+          required
+          minlength="6"
+          maxlength="128"
+          autocomplete="new-password"
+          placeholder="At least 6 characters"
+          class="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-colors"
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+      >
+        Create Account
+      </button>
+    </form>
+
+    <p class="mt-6 text-center text-xs text-zinc-400">
+      Already have an account?
+      <a href="/login" class="font-medium text-indigo-400 hover:text-indigo-300 transition-colors">
+        Sign in
+      </a>
+    </p>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

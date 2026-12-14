@@ -1,0 +1,78 @@
+<footer class="mt-auto border-t border-zinc-900 py-6 text-center text-xs text-zinc-500">
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+    <p>Threadline &middot; Built with Express 5, EJS, and MongoDB</p>
+    <div class="flex items-center gap-4">
+      <a href="/" class="hover:text-zinc-300 transition-colors">Public Feed</a>
+      <% if (currentUser) { %>
+        <a href="/u/<%= currentUser.username %>" class="hover:text-zinc-300 transition-colors">Your Profile</a>
+      <% } else { %>
+        <a href="/login" class="hover:text-zinc-300 transition-colors">Sign In</a>
+      <% } %>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    // Mobile menu toggle
+    var menuToggle = document.getElementById('mobile-menu-toggle');
+    var mobileMenu = document.getElementById('mobile-menu');
+    if (menuToggle && mobileMenu) {
+      menuToggle.addEventListener('click', function () {
+        var isHidden = mobileMenu.classList.contains('hidden');
+        mobileMenu.classList.toggle('hidden');
+        menuToggle.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+      });
+    }
+
+    // Live character counters for textareas with [data-char-counter]
+    var countedFields = document.querySelectorAll('[data-char-target]');
+    countedFields.forEach(function (field) {
+      var targetId = field.getAttribute('data-char-target');
+      var maxLen = parseInt(field.getAttribute('maxlength') || '500', 10);
+      var counterEl = document.getElementById(targetId);
+      if (!counterEl) return;
+
+      function updateCount() {
+        var len = field.value.length;
+        counterEl.textContent = len + ' / ' + maxLen;
+        counterEl.classList.remove('text-zinc-500', 'text-amber-400', 'text-rose-400');
+        if (len >= maxLen) {
+          counterEl.classList.add('text-rose-400');
+        } else if (len >= Math.floor(maxLen * 0.85)) {
+          counterEl.classList.add('text-amber-400');
+        } else {
+          counterEl.classList.add('text-zinc-500');
+        }
+      }
+
+      field.addEventListener('input', updateCount);
+      updateCount();
+    });
+
+    // Two-step inline delete confirmation (avoids native window.confirm popups)
+    document.addEventListener('click', function (event) {
+      var openTrigger = event.target.closest('[data-confirm-open]');
+      if (openTrigger) {
+        var container = openTrigger.closest('[data-confirm-group]');
+        if (!container) return;
+        var confirmBox = container.querySelector('[data-confirm-actions]');
+        openTrigger.classList.add('hidden');
+        if (confirmBox) confirmBox.classList.remove('hidden');
+        return;
+      }
+
+      var cancelTrigger = event.target.closest('[data-confirm-cancel]');
+      if (cancelTrigger) {
+        var parentGroup = cancelTrigger.closest('[data-confirm-group]');
+        if (!parentGroup) return;
+        var triggerBtn = parentGroup.querySelector('[data-confirm-open]');
+        var actionsBox = parentGroup.querySelector('[data-confirm-actions]');
+        if (actionsBox) actionsBox.classList.add('hidden');
+        if (triggerBtn) triggerBtn.classList.remove('hidden');
+      }
+    });
+  })();
+</script>
+</body>
+</html>
